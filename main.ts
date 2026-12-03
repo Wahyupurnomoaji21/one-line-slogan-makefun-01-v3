@@ -30,7 +30,7 @@
 // before anything is written, so a bad line fails loudly instead of
 // shipping a rejected entry.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,6 +79,12 @@ function emitEntry(): string {
   const outFile = join(outputDir, GATE.outputFile);
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, SLOGAN, "utf8");
+  // Read back what was written: the grader must receive exactly the
+  // slogan and nothing else — no trailing newline, no extra bytes.
+  const written = readFileSync(outFile, "utf8");
+  if (written !== SLOGAN) {
+    throw new Error(`entry.txt round-trip mismatch: got ${JSON.stringify(written)}`);
+  }
   return outFile;
 }
 
